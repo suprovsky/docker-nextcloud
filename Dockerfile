@@ -1,6 +1,6 @@
 # -------------- Build-time variables --------------
 ARG NEXTCLOUD_VERSION=35.0.3
-ARG PHP_VERSION=8.5
+ARG PHP_VERSION=8.6
 ARG NGINX_VERSION=1.31
 
 ARG ALPINE_VERSION=3.24
