@@ -2,5 +2,42 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended"
+  ],
+  "packageRules": [
+    {
+      "description": "Use the custom managers for PHP and nginx and skip standalone Alpine updates",
+      "matchManagers": ["dockerfile"],
+      "matchFileNames": ["Dockerfile"],
+      "matchDepNames": ["alpine", "php", "nginx"],
+      "enabled": false
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "Update PHP using FPM tags for the configured Alpine release",
+      "customType": "regex",
+      "managerFilePatterns": ["/^Dockerfile$/"],
+      "matchStringsStrategy": "combination",
+      "matchStrings": [
+        "(?:^|\\n)ARG PHP_VERSION=(?<currentValue>\\d+\\.\\d+(?:\\.\\d+)?)[ \\t]*(?:\\r?\\n|$)",
+        "(?:^|\\n)ARG ALPINE_VERSION=(?<alpineMajor>\\d+)\\.(?<alpineMinor>\\d+)[ \\t]*(?:\\r?\\n|$)"
+      ],
+      "depNameTemplate": "php",
+      "datasourceTemplate": "docker",
+      "extractVersionTemplate": "^(?<version>\\d+\\.\\d+(?:\\.\\d+)?)-fpm-alpine{{{alpineMajor}}}\\.{{{alpineMinor}}}$"
+    },
+    {
+      "description": "Update nginx using tags for its configured Alpine release",
+      "customType": "regex",
+      "managerFilePatterns": ["/^Dockerfile$/"],
+      "matchStringsStrategy": "combination",
+      "matchStrings": [
+        "(?:^|\\n)ARG NGINX_VERSION=(?<currentValue>\\d+\\.\\d+(?:\\.\\d+)?)[ \\t]*(?:\\r?\\n|$)",
+        "(?:^|\\n)ARG ALPINE_VERSION_NGINX=(?<alpineMajor>\\d+)\\.(?<alpineMinor>\\d+)[ \\t]*(?:\\r?\\n|$)"
+      ],
+      "depNameTemplate": "nginx",
+      "datasourceTemplate": "docker",
+      "extractVersionTemplate": "^(?<version>\\d+\\.\\d+(?:\\.\\d+)?)-alpine{{{alpineMajor}}}\\.{{{alpineMinor}}}$"
+    }
   ]
 }
