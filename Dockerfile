@@ -89,11 +89,16 @@ ARG HARDENED_MALLOC_VERSION
 ARG CONFIG_NATIVE=false
 ARG VARIANT=light
 
+# Pin the release keys published at https://grapheneos.org/allowed_signers.
 RUN apk --no-cache add build-base git openssh && cd /tmp \
- && wget -q -O - https://github.com/thestinger.keys | while read -r key; do echo "thestinger@github.com $key"; done > allowed_signers \
+ && printf '%s\n' \
+        'contact@grapheneos.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIUg/m5CoP83b0rfSCzYSVA4cw4ir49io5GPoxbgxdJE' \
+        'contact@grapheneos.org ecdsa-sha2-nistp521 AAAAE2VjZHNhLXNoYTItbmlzdHA1MjEAAAAIbmlzdHA1MjEAAACFBAAFnz739xXfxQWo8zmkThz7ZTDoVm+tVR+6CVzeB1Z4WyFNgShqgOyOejb+UqXvfs8XgCteyy3qVKRxeMY4MCMhrgHKm9da+uK5dw6Vvdu8jgTIObdwYHs2oc1+RWnzIKsg+XlCGdIHwkJ4jIvUWXyFd/oFDtxRbbUSVTCyg1QtcQyhkw==' \
+        > allowed_signers \
  && git config --global gpg.ssh.allowedSignersFile /tmp/allowed_signers && git init hardened_malloc && cd hardened_malloc \
- && git fetch --depth 1 https://github.com/GrapheneOS/hardened_malloc tag ${HARDENED_MALLOC_VERSION} \
- && git checkout FETCH_HEAD && git verify-tag $(git describe --tags) \
+ && git fetch --depth 1 https://github.com/GrapheneOS/hardened_malloc tag "${HARDENED_MALLOC_VERSION}" \
+ && git verify-tag "refs/tags/${HARDENED_MALLOC_VERSION}" \
+ && git checkout --detach "refs/tags/${HARDENED_MALLOC_VERSION}" \
  && make CONFIG_NATIVE=${CONFIG_NATIVE} VARIANT=${VARIANT}
 
 ### Fetch nginx
