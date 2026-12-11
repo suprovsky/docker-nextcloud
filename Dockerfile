@@ -3,7 +3,7 @@ ARG NEXTCLOUD_VERSION=35.0.4
 ARG PHP_VERSION=8.5
 ARG NGINX_VERSION=1.31
 
-ARG ALPINE_VERSION=3.24
+ARG ALPINE_VERSION=3.25
 ARG ALPINE_VERSION_NGINX=3.24
 ARG HARDENED_MALLOC_VERSION=14
 ARG SNUFFLEUPAGUS_VERSION=0.13.0
@@ -141,11 +141,9 @@ RUN apk --no-cache add \
  && echo "Verifying both integrity and authenticity of ${NEXTCLOUD_TARBALL}..." \
  && CHECKSUM_STATE=$(echo -n $(echo "${SHA256_SUM}  ${NEXTCLOUD_TARBALL}" | sha256sum -c) | tail -c 2) \
  && if [ "${CHECKSUM_STATE}" != "OK" ]; then echo "Error: checksum does not match" && exit 1; fi \
- && gpg --import nextcloud.asc \
- && FINGERPRINT="$(LANG=C gpg --verify ${NEXTCLOUD_TARBALL}.asc ${NEXTCLOUD_TARBALL} 2>&1 \
-  | sed -n "s#Primary key fingerprint: \(.*\)#\1#p")" \
- && if [ -z "${FINGERPRINT}" ]; then echo "Error: invalid GPG signature!" && exit 1; fi \
- && if [ "${FINGERPRINT}" != "${GPG_FINGERPRINT}" ]; then echo "Error: wrong GPG fingerprint" && exit 1; fi \
+ && gpg --batch --import nextcloud.asc \
+ && FINGERPRINT="$(printf '%s' "${GPG_FINGERPRINT}" | tr -d '[:space:]')" \
+ && gpg --batch --assert-signer "${FINGERPRINT}" --verify "${NEXTCLOUD_TARBALL}.asc" "${NEXTCLOUD_TARBALL}" \
  && echo "All seems good, now unpacking ${NEXTCLOUD_TARBALL}..." \
  && mkdir /nextcloud && tar xjf ${NEXTCLOUD_TARBALL} --strip 1 -C /nextcloud \
  && apk del gnupg && rm -rf /tmp/* /root/.gnupg \
